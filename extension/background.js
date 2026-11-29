@@ -8,7 +8,8 @@ const DEFAULTS = {
   // 白名单：从这些站跳出去，才算「可疑跳转」。自己常逛的站可以往里加。
   allowHosts: [
     "github.com", "google.com", "baidu.com", "bilibili.com", "zhihu.com",
-    "weibo.com", "qq.com", "taobao.com", "jd.com", "youtube.com", "bing.com"
+    "weibo.com", "qq.com", "taobao.com", "jd.com", "youtube.com", "bing.com",
+    "wikipedia.org", "httpbin.org", "httpbingo.org"
   ],
   // 这些落地域名直接判为广告/跳转站，见到就回退
   blockHosts: []

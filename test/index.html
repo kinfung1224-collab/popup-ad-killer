@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>拦截测试台</title>
+<style>body{background:#0b1118;color:#dfe9f5;font-family:"Microsoft YaHei";padding:48px;line-height:2}
+a{color:#5ad1ff}code{background:#16202c;padding:2px 6px;border-radius:4px}
+.box{border:1px solid #22303f;border-radius:10px;padding:16px 20px;margin:14px 0}</style></head>
+<body>
+<h1>拦截测试台</h1>
+<p>这一页专门用来验证：扩展有没有把「自动弹窗」和「自动跳转」拦下来。</p>
+
+<div class="box">
+  <b>① 自动弹窗</b><br>
+  打开 3 秒后，页面会自己 <code>window.open</code> 一个新标签。没装扩展时应该会弹出来；装了应该什么也不发生，图标数字 +1。
+</div>
+
+<div class="box">
+  <b>② meta 刷新跳转</b><br>
+  <a href="/redirect-meta.html">打开这一页</a>：HTML 里写着「1 秒后跳走」。装了扩展应该留在原地，不跳。
+</div>
+
+<div class="box">
+  <b>③ JS 跳转</b><br>
+  <a href="/redirect-js.html">打开这一页</a>：脚本 2 秒后改 <code>location.href</code>。浏览器不给拦，扩展会把你拉回来（会闪一下）。
+</div>
+
+<script>
+  // ① 自动弹窗：没有用户点击，属于典型广告行为
+  setTimeout(function () {
+    try { window.open("/landing.html", "_blank"); } catch (e) {}
+  }, 3000);
+</script>
+</body></html>

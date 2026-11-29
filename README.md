@@ -1,0 +1,70 @@
+# 弹窗广告拦截器 · Popup Ad Killer for Windows
+
+一个纯 PowerShell 的小工具：每 2 秒扫一遍桌面窗口，标题 / 类名 / 进程名命中规则的，用正常的 `WM_CLOSE` 关掉。不装驱动、不改系统、不强杀进程。
+
+> A tiny Windows popup-ad killer written in pure PowerShell. No driver, no system tweak, no force-kill: it just sends `WM_CLOSE`.
+
+## 它解决什么
+
+国产软件（输入法、压缩包、播放器、安全卫士……）常年在右下角弹「今日热点」「资讯」「迷你首页」这类窗口。它们不是网页，浏览器插件拦不到；它们又会一直冒出来，手动关不完。
+
+这个脚本只做一件事：**看到就关。** 每次关了什么，都记在 `popup-killer.log` 里。
+
+## 它不解决什么
+
+- **网页里的广告**（页面横幅、浮层）：那是 hosts / 浏览器扩展的活。
+- **开机就弹、还没进桌面就弹的**：那是启动项或计划任务，要单独清。
+
+## 用法
+
+```
+1. 双击「学习模式.cmd」，等 60 秒，看滚动出来的窗口列表
+2. 找到广告那个，把它的进程名 / 标题抄进 rules.txt
+3. 双击「启动拦截.cmd」，后台常驻
+```
+
+规则三种写法：
+
+```ini
+title:^今日热点|热点资讯     # 标题正则匹配
+class:SomeAdWindowClass      # 窗口类名
+proc:SogouCloud              # 进程名（最狠，慎用）
+```
+
+## 安全设计
+
+- 系统进程（explorer、dwm、任务管理器、终端……）在 `$protected` 里，**永远不会被碰**。
+- 关闭用 `WM_CLOSE`，等同于你点右上角 ×；程序可以弹「要保存吗」，不会被硬杀。
+- 每个窗口 30 秒内只处理一次，不会反复轰炸。
+- 先 `-DryRun` 只看不关，确认无误再常驻。
+
+## 参数
+
+```powershell
+.\popup-killer.ps1 -Learn                 # 60 秒窗口侦察
+.\popup-killer.ps1 -Once -DryRun          # 只跑一遍，只报不关
+.\popup-killer.ps1                        # 常驻，默认每 2 秒
+.\popup-killer.ps1 -Interval 5            # 改扫描间隔
+.\popup-killer.ps1 -RuleFile .\my.txt     # 换规则文件
+```
+
+## 文件
+
+| 文件 | 作用 |
+|---|---|
+| `popup-killer.ps1` | 主程序 |
+| `rules.txt` | 规则 |
+| `学习模式.cmd` | 侦察窗口 |
+| `启动拦截.cmd` / `停止拦截.cmd` | 起停 |
+| `安装开机自启.cmd` | 放进启动文件夹 |
+| `popup-killer.log` | 关闭记录 |
+
+## 已知问题 / 注意
+
+- 脚本是 UTF-8 带 BOM 保存的，Windows PowerShell 5.1 才不会把中文注释读成乱码。改动时别把 BOM 丢了。
+- `class:Chrome_WidgetWin_0` 那条默认注释掉了：有些 Chrome 弹出小窗也用这个类名，可能误关。
+- 误关了正常窗口？把那个进程名加进 `popup-killer.ps1` 的 `$protected`，或者删掉对应规则。
+
+## License
+
+MIT

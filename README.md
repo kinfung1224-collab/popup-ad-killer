@@ -1,4 +1,4 @@
-# 弹窗与跳转拦截 3.0 · Popup & Redirect Killer
+# 弹窗与跳转拦截 3.1.1 · Popup & Redirect Killer
 
 一个纯 PowerShell 的小工具：每 2 秒扫一遍桌面窗口，标题 / 类名 / 进程名命中规则的，用正常的 `WM_CLOSE` 关掉。不装驱动、不改系统、不强杀进程。
 
@@ -23,6 +23,16 @@
 
 - **网页里的广告**（页面横幅、浮层）：那是 hosts / 浏览器扩展的活。
 - **开机就弹、还没进桌面就弹的**：那是启动项或计划任务，要单独清。
+
+## 最省事的装法：一个快捷方式
+
+Edge 156 之后，「加载解压缩的扩展」那条记录容易变成假启用（UI 显示开着、其实没加载）。绕开它的办法：
+
+```
+"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --load-extension="F:\adblock\extension"
+```
+
+把这段填进桌面快捷方式的「目标」，以后从这个图标开 Edge 就带着拦截。**别再点原来的 Edge 图标**——那个没拦截。
 
 ## 装扩展（2.0 新）
 

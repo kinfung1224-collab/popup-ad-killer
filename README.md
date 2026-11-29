@@ -1,8 +1,8 @@
-# 弹窗与跳转拦截 2.0 · Popup & Redirect Killer for Windows
+# 弹窗与跳转拦截 3.0 · Popup & Redirect Killer
 
 一个纯 PowerShell 的小工具：每 2 秒扫一遍桌面窗口，标题 / 类名 / 进程名命中规则的，用正常的 `WM_CLOSE` 关掉。不装驱动、不改系统、不强杀进程。
 
-> 2.0 起分两半：**桌面弹窗**用 PowerShell 关窗口，**网页自动跳转**用浏览器扩展拦。
+> 3.0：桌面弹窗用 PowerShell 关窗口；网页自动跳转、自动弹窗用浏览器扩展拦（桌面 Chromium / 安卓 Kiwi / 安卓 Firefox 都能跑）。
 >
 > Since 2.0: a PowerShell window killer for desktop popups + a browser extension that stops auto-redirects and self-opening tabs.
 
@@ -74,7 +74,9 @@ proc:SogouCloud              # 进程名（最狠，慎用）
 | `启动拦截.cmd` / `停止拦截.cmd` | 起停 |
 | `安装开机自启.cmd` | 放进启动文件夹 |
 | `popup-killer.log` | 关闭记录 |
-| `extension/` | 浏览器扩展（反跳转） |
+| `extension/` | 浏览器扩展（反跳转，3.0 起跨浏览器/跨平台） |
+| `extension/build.ps1` | 打包成 zip |
+| `test/` | 本地测试台（弹窗、meta 跳转、JS 跳转） |
 
 ## 已知问题 / 注意
 

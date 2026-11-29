@@ -9,6 +9,9 @@ param(
   [switch]$Learn,
   [switch]$DryRun,
   [switch]$Once,
+  [switch]$AutoUnknown,
+  [switch]$WatchNew,
+  [switch]$AutoPreview,
   [switch]$Pick,
   [int]$PickSeconds = 5,
   [int]$Interval = 2,
@@ -111,7 +114,7 @@ function Get-Windows {
     $pn = ''
     if ($names.ContainsKey($w.Pid)) { $pn = $names[$w.Pid] }
     $out += [pscustomobject]@{
-      Hwnd = $w.Hwnd; Title = $w.Title; Class = $w.Class; Proc = $pn; W = $w.W; H = $w.H
+      Hwnd = $w.Hwnd; Title = $w.Title; Class = $w.Class; Proc = $pn; Pid = $w.Pid; W = $w.W; H = $w.H
     }
   }
   return $out
@@ -137,6 +140,28 @@ class:" + $cls + "
   exit 0
 }
 
+# 学习模式 2：只记录"后来新冒出来的小窗口"，不关；用来攒候选规则
+if ($WatchNew) {
+  $cand = Join-Path $PSScriptRoot 'candidates.txt'
+  $seen = @{}
+  Write-Output '学习模式：新出现的小窗口会被记录到 candidates.txt（不会关闭任何东西）'
+  while ($true) {
+    foreach ($w in Get-Windows) {
+      if ($baseline -and $baseline.ContainsKey($w.Hwnd.ToString())) { continue }
+      if ($w.Proc -and ($protected -contains $w.Proc.ToLower())) { continue }
+      $area = $w.W * $w.H
+      if ($area -lt 20000 -or $area -gt 700000) { continue }
+      $key = "$($w.Proc)|$($w.Class)"
+      if ($seen.ContainsKey($key)) { continue }
+      $seen[$key] = 1
+      $line = "proc=" + $w.Proc + " class=" + $w.Class + " size=" + $w.W + "x" + $w.H + " title=" + $w.Title
+      Write-Output ('候选: ' + $line)
+      Add-Content -Path $cand -Value $line -Encoding UTF8
+    }
+    Start-Sleep -Milliseconds 800
+  }
+}
+
 if ($Learn) {
   Write-Output '学习模式：60 秒内出现的窗口，挑出广告那个，抄下进程名和标题'
   $seen = @{}
@@ -153,6 +178,9 @@ if ($Learn) {
   exit 0
 }
 
+$baseline = @{}
+foreach ($b in (Get-Windows)) { $baseline[$b.Hwnd.ToString()] = 1 }
+
 $rs = Read-Rules
 Write-Output ("规则：title {0} 条 / class {1} 条 / proc {2} 条" -f $rs.title.Count, $rs.cls.Count, $rs.proc.Count)
 
@@ -165,6 +193,20 @@ while ($true) {
     foreach ($p in $rs.title) { if ([regex]::IsMatch($w.Title, $p, 'IgnoreCase')) { $hit = 'title'; break } }
     if (-not $hit) { foreach ($c in $rs.cls) { if ($w.Class -ieq $c) { $hit = 'class'; break } } }
     if (-not $hit) { foreach ($p in $rs.proc) { if ($w.Proc -and $w.Proc.ToLower() -eq $p) { $hit = 'proc'; break } } }
+    if (-not $hit -and $AutoUnknown) {
+      # 保守版：只关「启动后才出现 + 尺寸像弹窗 + 没有系统菜单 + 不是主窗口」的窗
+      $isNew = (-not $baseline) -or (-not $baseline.ContainsKey($w.Hwnd.ToString()))
+      $mainH = 0
+      try { $mainH = [int64](Get-Process -Id $w.Pid -ErrorAction Stop).MainWindowHandle } catch {}
+      $area = $w.W * $w.H
+      $noMenu = $false
+      try { $noMenu = (([Win32Style]::GetWindowLong($w.Hwnd, -16) -band 0x00080000) -eq 0) } catch {}
+      if ($isNew -and $mainH -ne 0 -and [int64]$w.Hwnd -ne $mainH -and $noMenu -and
+          $w.W -ge 160 -and $w.H -ge 90 -and $w.W -le 900 -and $w.H -le 700 -and
+          $area -ge 20000 -and $area -le 450000) {
+        $hit = 'auto'
+      }
+    }
     if (-not $hit) { continue }
 
     $key = $w.Hwnd.ToString()
@@ -172,7 +214,7 @@ while ($true) {
     $handled[$key] = Get-Date
 
     $desc = "HIT=$hit proc=$($w.Proc) class=$($w.Class) $($w.W)x$($w.H) title=$($w.Title)"
-    if ($DryRun) { Write-Log "DRY $desc"; continue }
+    if ($DryRun -or ($AutoPreview -and $hit -eq 'auto')) { Write-Log "DRY $desc"; continue }
 
     if ($hit -eq 'proc' -and $w.Proc) {
       $p = Get-Process -Name $w.Proc -ErrorAction SilentlyContinue | Select-Object -First 1

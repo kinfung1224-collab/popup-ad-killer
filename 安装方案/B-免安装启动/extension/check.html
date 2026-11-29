@@ -1,0 +1,24 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>自检</title></head>
+<body style="background:#111;color:#ddd;font-family:monospace;padding:20px">
+<h3>扩展自检</h3>
+<pre id="out">running…</pre>
+<script>
+(async function () {
+  const out = [];
+  try { out.push("version=" + chrome.runtime.getManifest().version); } catch (e) { out.push("version=ERR"); }
+  try {
+    const sets = await chrome.declarativeNetRequest.getEnabledRulesets();
+    out.push("rulesets=" + JSON.stringify(sets));
+    const limit = await chrome.declarativeNetRequest.getAvailableStaticRuleCount();
+    out.push("staticLeft=" + limit);
+  } catch (e) { out.push("dnr=ERR " + e.message); }
+  try {
+    const r = await chrome.storage.local.get({ stats: null });
+    out.push("stats=" + JSON.stringify(r.stats));
+  } catch (e) {}
+  const text = out.join(" | ");
+  document.getElementById("out").textContent = text;
+  try { await fetch("http://127.0.0.1:8937/report?" + encodeURIComponent(text)); } catch (e) {}
+})();
+</script></body></html>

@@ -1,4 +1,4 @@
-# 弹窗与跳转拦截 3.3.0 · Popup & Redirect Killer
+# 弹窗与跳转拦截 3.4 · Popup & Redirect Killer
 
 一个纯 PowerShell 的小工具：每 2 秒扫一遍桌面窗口，标题 / 类名 / 进程名命中规则的，用正常的 `WM_CLOSE` 关掉。不装驱动、不改系统、不强杀进程。
 

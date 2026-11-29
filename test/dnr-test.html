@@ -1,0 +1,14 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>域名规则测试</title>
+<style>body{background:#111820;color:#dbe7f3;font-family:"Microsoft YaHei";padding:40px}</style></head>
+<body><h1>域名规则测试</h1>
+<p>下面两张图：一张来自广告域名（应被内核拦掉），一张来自本机（应正常）。</p>
+<img id="ad" src="https://securepubads.g.doubleclick.net/tag/js/gpt.js" style="width:10px;height:10px">
+<img id="ctl" src="/pixel.png" style="width:10px;height:10px">
+<script>
+  function report(msg) { try { fetch("/" + msg); } catch (e) {} }
+  document.getElementById("ad").onerror = function () { report("blocked_ad"); };
+  document.getElementById("ad").onload = function () { report("loaded_ad"); };
+  document.getElementById("ctl").onerror = function () { report("broken_ctl"); };
+  document.getElementById("ctl").onload = function () { report("ok_ctl"); };
+</script>
+</body></html>

@@ -1,0 +1,13 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>动态插入 meta（演示）</title>
+<style>body{background:#111820;color:#dbe7f3;font-family:"Microsoft YaHei";padding:40px}</style></head>
+<body><h1>1 秒后由 JS 动态插入 meta refresh</h1>
+<p>这是广告常见的另一种写法：不是写在 HTML 里，而是脚本后来加的。如果拦得住，说明区别就在“解析时机”。</p>
+<script>
+setTimeout(function () {
+  var m = document.createElement("meta");
+  m.httpEquiv = "refresh";
+  m.content = "2;url=http://localhost:8936/landing.html";
+  document.head.appendChild(m);
+}, 1000);
+</script>
+</body></html>

@@ -1,4 +1,4 @@
-# 弹窗与跳转拦截 · 浏览器扩展 3.1.1
+# 弹窗与跳转拦截 · 浏览器扩展 3.3.0
 
 一套代码，三个地方能跑：桌面 Chromium、安卓 Kiwi、安卓 Firefox。
 
@@ -90,3 +90,19 @@
 - `inject.js` 的 `window.open` 覆盖：注入成功时有效（日志里能看到 `__hook`）。
 
 没验证通过的东西，不要当成"已修好"。
+
+## 3.3 改成主流做法：规则库，不是自己手写规则
+
+之前是自己写"看到就关"的逻辑，跟浏览器较劲。成熟的广告拦截扩展（uBlock Origin、AdGuard）都不这么干，它们用的是：
+
+1. **静态规则库**：几千条已知广告/跳转域名，交给浏览器内核层（declarativeNetRequest）去拦，不经 JS，不受注入时机影响；
+2. 只有"弹窗"这种需要页面上下文的，才用内容脚本；
+3. 规则库来自社区维护的公开列表，定期更新，不靠人肉加规则。
+
+3.3 照这个改了：
+
+- `rules/adblock.json`：2000 条域名规则，来自 **Peter Lowe's Ad and tracking server list**（[pgl.yoyo.org](https://pgl.yoyo.org/adservers/)，公开、免费）
+- `manifest.json` 里挂 `declarative_net_request`，由浏览器内核执行，比脚本快也稳
+- 原来的 window.open / 回退逻辑保留，作为兜底
+
+规则文件是生成出来的，要更新就重新拉一次列表。

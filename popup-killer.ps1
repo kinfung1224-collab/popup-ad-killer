@@ -9,6 +9,8 @@ param(
   [switch]$Learn,
   [switch]$DryRun,
   [switch]$Once,
+  [switch]$Pick,
+  [int]$PickSeconds = 5,
   [int]$Interval = 2,
   [string]$RuleFile = (Join-Path $PSScriptRoot 'rules.txt'),
   [string]$LogFile = (Join-Path $PSScriptRoot 'popup-killer.log')
@@ -78,7 +80,7 @@ public class WinScan {
 
 $protected = @('explorer','dwm','shellexperiencehost','startmenuexperiencehost','searchhost',
   'textinputhost','powershell','pwsh','cmd','windowsterminal','conhost','code','devenv',
-  'taskmgr','electron','deepseek harness','node','python')
+  'taskmgr','chrome','msedge','firefox','electron','deepseek harness','node','python')
 
 function Read-Rules {
   $r = @{ title = @(); cls = @(); proc = @() }
@@ -113,6 +115,26 @@ function Get-Windows {
     }
   }
   return $out
+}
+
+# 火绒式「抓窗口加规则」：几秒后抓前台窗口，把类名/进程写进 rules.txt
+if ($Pick) {
+  Add-Type -Namespace P -Name FG -MemberDefinition '[DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();' -ErrorAction SilentlyContinue
+  Write-Output "请把要拦的弹窗切到前台，$PickSeconds 秒后自动抓取..."
+  Start-Sleep -Seconds $PickSeconds
+  $h = [P.FG]::GetForegroundWindow()
+  $title = ''
+  $cls = ''
+  $procName = ''
+  $wins = Get-Windows
+  foreach ($w in $wins) { if ($w.Hwnd -eq $h) { $title = $w.Title; $cls = $w.Class; $procName = $w.Proc } }
+  if (-not $cls) { Write-Output '没抓到窗口（可能被挡住了），再试一次'; exit 1 }
+  $line = "# 由 -Pick 生成：" + $title + "
+class:" + $cls + "
+"
+  Add-Content -Path $RuleFile -Value $line -Encoding UTF8
+  Write-Output ("已写入规则：class:" + $cls + "  （进程 " + $procName + "，标题 " + $title + "）")
+  exit 0
 }
 
 if ($Learn) {

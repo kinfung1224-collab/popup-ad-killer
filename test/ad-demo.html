@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>某资讯站（演示）</title>
+<style>
+body{background:#111820;color:#dbe7f3;font-family:"Microsoft YaHei";padding:40px;line-height:1.9}
+.ad{position:fixed;right:16px;bottom:16px;width:280px;background:#2a1010;border:1px solid #7a2b2b;border-radius:10px;padding:14px;font-size:13px}
+.ad b{color:#ffb3b3}
+.x{position:absolute;right:8px;top:6px;cursor:pointer;color:#ff8080}
+</style></head>
+<body>
+<h1>某资讯站 · 广告行为演示</h1>
+<p>这一页把常见的三种广告行为凑在一起，用来验证拦截：</p>
+<ol>
+  <li>2 秒后自动 <code>window.open</code> 一个「广告页」</li>
+  <li>右下角浮窗广告（带一个很小的关闭按钮）</li>
+  <li><a href="/ad-meta.html">另一个页面：3 秒后 meta 自动跳转</a></li>
+</ol>
+
+<div class="ad">
+  <span class="x" onclick="this.parentNode.remove()">×</span>
+  <b>恭喜您中奖了！</b><br>点击立即领取 ￥888 红包（演示内容，不是真的）
+</div>
+
+<script>
+  // 典型广告行为：页面加载后自己开一个窗口
+  setTimeout(function () {
+    window.open("http://localhost:8936/landing.html", "_blank", "width=900,height=600");
+  }, 2000);
+</script>
+</body></html>

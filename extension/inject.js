@@ -5,6 +5,11 @@
   if (window.__pjkHooked) return;
   window.__pjkHooked = true;
 
+  // 仅本机测试时回传一个记号，方便确认脚本真的注入了
+  try {
+    if (location.hostname === "127.0.0.1") new Image().src = "/__hook?p=" + encodeURIComponent(location.pathname);
+  } catch (e) {}
+
   let gesture = 0;
   ["mousedown", "pointerdown", "keydown", "touchstart", "click"].forEach(function (ev) {
     window.addEventListener(ev, function () { gesture = Date.now(); }, { capture: true, passive: true });

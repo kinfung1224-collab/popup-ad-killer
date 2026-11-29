@@ -1,8 +1,17 @@
-# 弹窗广告拦截器 · Popup Ad Killer for Windows
+# 弹窗与跳转拦截 2.0 · Popup & Redirect Killer for Windows
 
 一个纯 PowerShell 的小工具：每 2 秒扫一遍桌面窗口，标题 / 类名 / 进程名命中规则的，用正常的 `WM_CLOSE` 关掉。不装驱动、不改系统、不强杀进程。
 
-> A tiny Windows popup-ad killer written in pure PowerShell. No driver, no system tweak, no force-kill: it just sends `WM_CLOSE`.
+> 2.0 起分两半：**桌面弹窗**用 PowerShell 关窗口，**网页自动跳转**用浏览器扩展拦。
+>
+> Since 2.0: a PowerShell window killer for desktop popups + a browser extension that stops auto-redirects and self-opening tabs.
+
+## 两半，各管一边
+
+| 一半 | 管什么 | 装在哪 |
+|---|---|---|
+| `popup-killer.ps1` | 桌面软件弹的「今日热点」「迷你首页」 | 本机，双击就跑 |
+| `extension/` | 网页自动弹窗、meta 跳转、A 站秒跳 B 站 | 浏览器加载解压扩展 |
 
 ## 它解决什么
 
@@ -15,7 +24,14 @@
 - **网页里的广告**（页面横幅、浮层）：那是 hosts / 浏览器扩展的活。
 - **开机就弹、还没进桌面就弹的**：那是启动项或计划任务，要单独清。
 
-## 用法
+## 装扩展（2.0 新）
+
+Edge：`edge://extensions` → 开发人员模式 → 加载解压缩的扩展 → 选 `extension` 文件夹
+Chrome：`chrome://extensions` → 开发者模式 → 加载已解压的扩展程序 → 同一个文件夹
+
+细节写在这里：[extension/README.md](extension/README.md)
+
+## 用法（桌面那一半）
 
 ```
 1. 双击「学习模式.cmd」，等 60 秒，看滚动出来的窗口列表
@@ -58,6 +74,7 @@ proc:SogouCloud              # 进程名（最狠，慎用）
 | `启动拦截.cmd` / `停止拦截.cmd` | 起停 |
 | `安装开机自启.cmd` | 放进启动文件夹 |
 | `popup-killer.log` | 关闭记录 |
+| `extension/` | 浏览器扩展（反跳转） |
 
 ## 已知问题 / 注意
 

@@ -1,0 +1,32 @@
+{
+  "manifest_version": 3,
+  "name": "弹窗与跳转拦截 · 2.0",
+  "version": "2.0",
+  "description": "拦掉网页自动弹窗、meta 跳转，以及从 A 站瞬间跳到陌生 B 站的行为。",
+  "permissions": [
+    "tabs",
+    "webNavigation",
+    "storage"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": false
+    }
+  ],
+  "action": {
+    "default_title": "弹窗与跳转拦截 2.0"
+  }
+}
